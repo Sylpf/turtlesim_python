@@ -22,7 +22,6 @@ class TurtleTeleportClient(Node):
         self.req.y = float(y)
         self.req.theta = float(theta) # มุมหันของเต่า (เรเดียน)
         
-        # ส่งคำสั่งไปแบบ Async (ไม่บล็อกการทำงานหลัก)
         self.future = self.client.call_async(self.req)
         # รอจนกว่าจะได้ผลลัพธ์ตอบกลับ
         rclpy.spin_until_future_complete(self, self.future)
