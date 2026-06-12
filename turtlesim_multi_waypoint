@@ -1,0 +1,66 @@
+import rclpy
+from rclpy.node import Node
+from turtlesim.srv import TeleportAbsolute
+import time
+
+class TurtleTeleportClient(Node):
+
+    def __init__(self):
+        super().__init__('turtle_teleport_client')
+
+        self.client = self.create_client(
+            TeleportAbsolute,
+            '/turtle1/teleport_absolute'
+        )
+
+        while not self.client.wait_for_service(timeout_sec=1.0):
+            self.get_logger().info(
+                'กำลังรอ Service /turtle1/teleport_absolute...'
+            )
+
+        self.req = TeleportAbsolute.Request()
+
+    def send_request(self, x, y, theta):
+        self.req.x = float(x)
+        self.req.y = float(y)
+        self.req.theta = float(theta)
+
+        future = self.client.call_async(self.req)
+        rclpy.spin_until_future_complete(self, future)
+
+        return future.result()
+
+
+def main(args=None):
+
+    rclpy.init(args=args)
+
+    client = TurtleTeleportClient()
+
+    # กำหนดจุดหมายหลายจุด
+    waypoints = [
+        (5.0, 3.0, 0.0),
+        (8.0, 8.0, 0.0),
+        (2.0, 8.0, 0.0),
+        (2.0, 2.0, 0.0),
+        (5.0, 5.0, 0.0)
+    ]
+
+    for i, (x, y, theta) in enumerate(waypoints):
+        client.get_logger().info(
+            f'Waypoint {i+1}: ไปที่ ({x}, {y})'
+        )
+
+        client.send_request(x, y, theta)
+
+        # หน่วงเวลาให้เห็นการวาร์ปแต่ละจุด
+        time.sleep(1)
+
+    client.get_logger().info('ไปครบทุก Waypoint แล้ว!')
+
+    client.destroy_node()
+    rclpy.shutdown()
+
+
+if __name__ == '__main__':
+    main()
